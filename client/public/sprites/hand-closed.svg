@@ -1,0 +1,26 @@
+<svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="handGradientClosed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8b5cf6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Palm (more compact) -->
+  <ellipse cx="25" cy="30" rx="10" ry="12" fill="url(#handGradientClosed)" stroke="#5b21b6" stroke-width="1"/>
+  
+  <!-- Thumb (tucked in) -->
+  <ellipse cx="18" cy="32" rx="3" ry="6" fill="url(#handGradientClosed)" stroke="#5b21b6" stroke-width="1" transform="rotate(-45 18 32)"/>
+  
+  <!-- Fingers (curled) -->
+  <ellipse cx="22" cy="22" rx="2.5" ry="6" fill="url(#handGradientClosed)" stroke="#5b21b6" stroke-width="1" transform="rotate(15 22 22)"/>
+  <ellipse cx="25" cy="20" rx="2.5" ry="7" fill="url(#handGradientClosed)" stroke="#5b21b6" stroke-width="1"/>
+  <ellipse cx="28" cy="21" rx="2.5" ry="6" fill="url(#handGradientClosed)" stroke="#5b21b6" stroke-width="1" transform="rotate(-15 28 21)"/>
+  <ellipse cx="31" cy="24" rx="2" ry="5" fill="url(#handGradientClosed)" stroke="#5b21b6" stroke-width="1" transform="rotate(-25 31 24)"/>
+  
+  <!-- Highlight -->
+  <ellipse cx="23" cy="26" rx="3" ry="4" fill="rgba(255,255,255,0.2)"/>
+  
+  <!-- Grip effect -->
+  <circle cx="25" cy="25" r="15" fill="none" stroke="rgba(139,92,246,0.3)" stroke-width="2" stroke-dasharray="4,4"/>
+</svg>

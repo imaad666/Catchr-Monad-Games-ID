@@ -1,0 +1,32 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="coinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#f59e0b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#d97706;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="coinShine" cx="30%" cy="30%" r="70%">
+      <stop offset="0%" style="stop-color:rgba(255,255,255,0.8);stop-opacity:1" />
+      <stop offset="100%" style="stop-color:rgba(255,255,255,0);stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Coin base -->
+  <circle cx="20" cy="20" r="18" fill="url(#coinGradient)" stroke="#b45309" stroke-width="2"/>
+  
+  <!-- Inner ring -->
+  <circle cx="20" cy="20" r="14" fill="none" stroke="#d97706" stroke-width="1"/>
+  
+  <!-- Monad "M" symbol -->
+  <path d="M12 14 L12 26 L14 26 L14 18 L18 22 L22 18 L22 26 L24 26 L24 18 L28 22 L28 14 L26 14 L22 18 L20 16 L18 18 L14 14 Z" 
+        fill="#b45309" stroke="#92400e" stroke-width="0.5"/>
+  
+  <!-- Shine effect -->
+  <ellipse cx="15" cy="15" rx="6" ry="8" fill="url(#coinShine)"/>
+  
+  <!-- Sparkles -->
+  <circle cx="10" cy="12" r="1" fill="#fef3c7" opacity="0.8"/>
+  <circle cx="32" cy="10" r="0.8" fill="#fef3c7" opacity="0.6"/>
+  <circle cx="35" cy="25" r="1.2" fill="#fef3c7" opacity="0.7"/>
+  <circle cx="8" cy="28" r="0.9" fill="#fef3c7" opacity="0.5"/>
+</svg>
