@@ -5,6 +5,8 @@ This is a full-stack web-based gaming application called "Catchr" built with Rea
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+Deployment preference: Vercel deployment for Monad Games ID testnet registration
+Target: Register game with Monad Games ID testnet at contract 0xceCBFF203C8B6044F52CE23D914A1bfD997541A4
 
 # System Architecture
 
@@ -66,3 +68,14 @@ Preferred communication style: Simple, everyday language.
 - **Web Audio API**: Browser-based audio playback
 - **Font Assets**: Inter font family for consistent typography
 - **Game Assets**: Support for 3D models, textures, and sound files
+
+# Recent Changes
+
+## August 17, 2025
+- ✓ Integrated existing Catchr game with Monad Games ID
+- ✓ Added Privy authentication for wallet connections  
+- ✓ Connected to Monad testnet (RPC: https://testnet1.monad.xyz)
+- ✓ Implemented MonadGamesService for blockchain interactions
+- ✓ Set up game registration and score submission system
+- ✓ Configured for Vercel deployment and testnet registration
+- ✓ Target contract: 0xceCBFF203C8B6044F52CE23D914A1bfD997541A4
