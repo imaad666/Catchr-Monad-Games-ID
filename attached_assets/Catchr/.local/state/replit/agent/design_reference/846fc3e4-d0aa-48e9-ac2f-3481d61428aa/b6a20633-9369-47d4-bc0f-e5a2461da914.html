@@ -1,0 +1,637 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monad Games - Blockchain Gaming Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'monad-dark': '#0a0a0f',
+                        'monad-navy': '#1a1a2e',
+                        'monad-blue': '#0f3460',
+                        'monad-purple': '#7c3aed',
+                        'monad-pink': '#e94560',
+                        'monad-cyan': '#06b6d4'
+                    },
+                    fontFamily: {
+                        'orbitron': ['Orbitron', 'monospace'],
+                        'inter': ['Inter', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #7c3aed, 0 0 10px #7c3aed, 0 0 15px #7c3aed; }
+            to { box-shadow: 0 0 10px #7c3aed, 0 0 20px #7c3aed, 0 0 30px #7c3aed; }
+        }
+        .glow-effect {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        .neon-border {
+            border: 1px solid;
+            border-image: linear-gradient(45deg, #7c3aed, #e94560, #06b6d4) 1;
+        }
+    </style>
+</head>
+
+<body class="bg-monad-dark text-white font-inter min-h-screen">
+    <!-- @COMPONENT: Header [navigation, wallet connection, user profile] -->
+    <header class="bg-monad-navy border-b border-monad-purple/20 sticky top-0 z-50 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo and Brand -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-gamepad text-monad-purple text-2xl"></i>
+                        <span class="font-orbitron font-bold text-xl bg-gradient-to-r from-monad-purple to-monad-pink bg-clip-text text-transparent">
+                            MONAD GAMES
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="text-white hover:text-monad-purple transition-colors">Dashboard</a>
+                    <a href="#" class="text-gray-400 hover:text-monad-purple transition-colors">Games</a>
+                    <a href="#" class="text-gray-400 hover:text-monad-purple transition-colors">Leaderboard</a>
+                    <a href="#" class="text-gray-400 hover:text-monad-purple transition-colors">Tournaments</a>
+                </nav>
+
+                <!-- Wallet Connection -->
+                <div class="flex items-center space-x-4">
+                    <!-- @STATE: isConnected:boolean = false -->
+                    <div id="wallet-section" class="flex items-center space-x-3">
+                        <div class="hidden lg:flex items-center space-x-2 bg-monad-blue/20 px-3 py-2 rounded-lg">
+                            <i class="fas fa-coins text-monad-cyan"></i>
+                            <span class="font-mono text-sm" data-bind="user.balance">1,247.50</span>
+                            <span class="text-monad-cyan text-xs">MON</span>
+                        </div>
+                        <button id="connect-wallet-btn" 
+                                class="bg-gradient-to-r from-monad-purple to-monad-pink hover:from-monad-pink hover:to-monad-purple px-6 py-2 rounded-lg font-semibold transition-all duration-300 glow-effect"
+                                data-event="click:connectWallet"
+                                data-implementation="Integrate Privy Global wallet connection">
+                            <i class="fas fa-wallet mr-2"></i>
+                            Connect Wallet
+                        </button>
+                    </div>
+
+                    <!-- User Profile (when connected) -->
+                    <div id="user-profile" class="hidden items-center space-x-3">
+                        <div class="flex items-center space-x-2 bg-monad-blue/20 px-3 py-2 rounded-lg">
+                            <div class="w-8 h-8 bg-gradient-to-r from-monad-purple to-monad-pink rounded-full flex items-center justify-center">
+                                <span class="text-sm font-bold" data-bind="user.username[0]">G</span>
+                            </div>
+                            <span class="font-semibold" data-bind="user.username">Gamer123</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainContent [game selection, stats, leaderboard] -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Hero Section -->
+        <!-- @COMPONENT: HeroSection [welcome message, game statistics] -->
+        <section class="mb-12">
+            <div class="text-center mb-8">
+                <h1 class="font-orbitron font-black text-4xl md:text-6xl mb-4 bg-gradient-to-r from-monad-purple via-monad-pink to-monad-cyan bg-clip-text text-transparent">
+                    BLOCKCHAIN GAMING
+                </h1>
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto">
+                    Connect your Monad Games ID and compete across multiple games. One identity, unlimited possibilities.
+                </p>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-monad-navy/50 border border-monad-purple/20 rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-monad-purple" data-bind="stats.totalPlayers">12,847</div>
+                    <div class="text-sm text-gray-400">Active Players</div>
+                </div>
+                <div class="bg-monad-navy/50 border border-monad-pink/20 rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-monad-pink" data-bind="stats.totalPrizePool">₼ 847,392</div>
+                    <div class="text-sm text-gray-400">Total Prize Pool</div>
+                </div>
+                <div class="bg-monad-navy/50 border border-monad-cyan/20 rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-monad-cyan" data-bind="stats.gamesActive">7</div>
+                    <div class="text-sm text-gray-400">Active Games</div>
+                </div>
+                <div class="bg-monad-navy/50 border border-green-400/20 rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-green-400" data-bind="stats.transactionsToday">1,205</div>
+                    <div class="text-sm text-gray-400">Transactions Today</div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: HeroSection -->
+
+        <!-- Game Selection Grid -->
+        <!-- @COMPONENT: GameGrid [available games with entry fees and prize pools] -->
+        <section class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="font-orbitron font-bold text-3xl">Available Games</h2>
+                <button class="text-monad-purple hover:text-monad-pink transition-colors">
+                    View All <i class="fas fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- @MAP: games.map(game => ( -->
+                
+                <!-- Cipher Game -->
+                <div class="bg-monad-navy/50 border border-monad-purple/20 rounded-xl overflow-hidden hover:border-monad-purple/40 transition-all duration-300 group">
+                    <!-- A dark cryptographic puzzle interface with glowing symbols and matrix-style elements -->
+                    <img src="https://pixabay.com/get/gfcd6d053f80b099a35857f310126985942771231064c50d86027d5eee9564c76f3fd1f7cfb6cb38b9ac62a259f6e62d4c8979fead8af66dc3e14dada5a7b3e1f_1280.jpg" 
+                         alt="Cipher puzzle game interface" 
+                         class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" 
+                         data-mock-image="true" />
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-orbitron font-bold text-xl">Cipher Challenge</h3>
+                            <span class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-xs font-semibold">ACTIVE</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Crack the code, win the pot. Pay 0.25 MON to guess.</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <div class="text-sm text-gray-400">Entry Fee</div>
+                                <div class="font-bold text-monad-cyan">0.25 MON</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400">Prize Pool</div>
+                                <div class="font-bold text-monad-pink">15,442 MON</div>
+                            </div>
+                        </div>
+                        <button class="w-full bg-gradient-to-r from-monad-purple to-monad-pink hover:from-monad-pink hover:to-monad-purple py-3 rounded-lg font-semibold transition-all duration-300"
+                                data-event="click:joinGame" 
+                                data-game-id="cipher">
+                            <i class="fas fa-play mr-2"></i>
+                            Play Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Number Puzzle Game -->
+                <div class="bg-monad-navy/50 border border-monad-blue/20 rounded-xl overflow-hidden hover:border-monad-blue/40 transition-all duration-300 group">
+                    <!-- A colorful 2048-style number puzzle game grid with vibrant tiles -->
+                    <img src="https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240" 
+                         alt="2048 puzzle game interface" 
+                         class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" 
+                         data-mock-image="true" />
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-orbitron font-bold text-xl">2048 Challenge</h3>
+                            <span class="bg-blue-500/20 text-blue-400 px-2 py-1 rounded text-xs font-semibold">BETA</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Classic 2048 with blockchain scoring and rewards.</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <div class="text-sm text-gray-400">Entry Fee</div>
+                                <div class="font-bold text-monad-cyan">FREE</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400">Best Score</div>
+                                <div class="font-bold text-monad-pink" data-bind="user.bestScore2048">8,192</div>
+                            </div>
+                        </div>
+                        <button class="w-full bg-gradient-to-r from-monad-blue to-monad-cyan hover:from-monad-cyan hover:to-monad-blue py-3 rounded-lg font-semibold transition-all duration-300"
+                                data-event="click:joinGame" 
+                                data-game-id="2048">
+                            <i class="fas fa-play mr-2"></i>
+                            Play Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Racing Game -->
+                <div class="bg-monad-navy/50 border border-orange-500/20 rounded-xl overflow-hidden hover:border-orange-500/40 transition-all duration-300 group">
+                    <!-- A futuristic racing track with neon lights and high-speed vehicles -->
+                    <img src="https://images.unsplash.com/photo-1485872299829-c673f5194813?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240" 
+                         alt="Futuristic racing game track" 
+                         class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" 
+                         data-mock-image="true" />
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-orbitron font-bold text-xl">Neon Racer</h3>
+                            <span class="bg-orange-500/20 text-orange-400 px-2 py-1 rounded text-xs font-semibold">COMING SOON</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">High-speed racing with NFT cars and MON rewards.</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <div class="text-sm text-gray-400">Entry Fee</div>
+                                <div class="font-bold text-monad-cyan">1.0 MON</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400">Tournament Pool</div>
+                                <div class="font-bold text-monad-pink">50,000 MON</div>
+                            </div>
+                        </div>
+                        <button class="w-full bg-gray-600 py-3 rounded-lg font-semibold cursor-not-allowed" disabled>
+                            <i class="fas fa-clock mr-2"></i>
+                            Coming Soon
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- @END_MAP )) -->
+            </div>
+        </section>
+        <!-- @END_COMPONENT: GameGrid -->
+
+        <!-- Leaderboard Section -->
+        <!-- @COMPONENT: Leaderboard [cross-game player rankings] -->
+        <section class="mb-12">
+            <div class="bg-monad-navy/50 border border-monad-purple/20 rounded-xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="font-orbitron font-bold text-3xl">Global Leaderboard</h2>
+                    <div class="flex space-x-2">
+                        <button class="bg-monad-purple/20 text-monad-purple px-4 py-2 rounded-lg text-sm font-semibold">All Time</button>
+                        <button class="text-gray-400 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold">This Week</button>
+                        <button class="text-gray-400 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold">Today</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-monad-purple/20">
+                                <th class="text-left py-3 text-gray-400 font-semibold">Rank</th>
+                                <th class="text-left py-3 text-gray-400 font-semibold">Player</th>
+                                <th class="text-left py-3 text-gray-400 font-semibold">Games Played</th>
+                                <th class="text-left py-3 text-gray-400 font-semibold">Total Score</th>
+                                <th class="text-left py-3 text-gray-400 font-semibold">Earnings</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- @MAP: leaderboard.map((player, index) => ( -->
+                            <tr class="border-b border-monad-navy/50 hover:bg-monad-navy/30 transition-colors">
+                                <td class="py-4">
+                                    <div class="flex items-center">
+                                        <span class="text-2xl mr-2" data-mock="true">🥇</span>
+                                        <span class="font-bold text-monad-purple" data-bind="player.rank">1</span>
+                                    </div>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-gradient-to-r from-monad-purple to-monad-pink rounded-full flex items-center justify-center">
+                                            <span class="font-bold" data-bind="player.username[0]" data-mock="true">C</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold" data-bind="player.username" data-mock="true">CryptoMaster</div>
+                                            <div class="text-xs text-gray-400 font-mono" data-bind="player.address" data-mock="true">0xA618A...872f</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-monad-cyan" data-bind="player.gamesPlayed" data-mock="true">47</td>
+                                <td class="py-4 font-bold" data-bind="player.totalScore" data-mock="true">892,450</td>
+                                <td class="py-4 text-green-400 font-semibold" data-bind="player.earnings" data-mock="true">1,247.8 MON</td>
+                            </tr>
+                            <tr class="border-b border-monad-navy/50 hover:bg-monad-navy/30 transition-colors">
+                                <td class="py-4">
+                                    <div class="flex items-center">
+                                        <span class="text-2xl mr-2" data-mock="true">🥈</span>
+                                        <span class="font-bold text-gray-300" data-mock="true">2</span>
+                                    </div>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-gradient-to-r from-monad-cyan to-monad-blue rounded-full flex items-center justify-center">
+                                            <span class="font-bold" data-mock="true">G</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold" data-mock="true">GameWiz42</div>
+                                            <div class="text-xs text-gray-400 font-mono" data-mock="true">0xB729B...943a</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-monad-cyan" data-mock="true">35</td>
+                                <td class="py-4 font-bold" data-mock="true">745,320</td>
+                                <td class="py-4 text-green-400 font-semibold" data-mock="true">896.5 MON</td>
+                            </tr>
+                            <tr class="border-b border-monad-navy/50 hover:bg-monad-navy/30 transition-colors">
+                                <td class="py-4">
+                                    <div class="flex items-center">
+                                        <span class="text-2xl mr-2" data-mock="true">🥉</span>
+                                        <span class="font-bold text-orange-400" data-mock="true">3</span>
+                                    </div>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-gradient-to-r from-monad-pink to-orange-400 rounded-full flex items-center justify-center">
+                                            <span class="font-bold" data-mock="true">N</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold" data-mock="true">NeonNinja</div>
+                                            <div class="text-xs text-gray-400 font-mono" data-mock="true">0xC840C...054b</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-monad-cyan" data-mock="true">29</td>
+                                <td class="py-4 font-bold" data-mock="true">623,890</td>
+                                <td class="py-4 text-green-400 font-semibold" data-mock="true">724.2 MON</td>
+                            </tr>
+                            <!-- @END_MAP )) -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-6 text-center">
+                    <button class="bg-monad-purple/20 hover:bg-monad-purple/30 text-monad-purple px-6 py-2 rounded-lg font-semibold transition-colors">
+                        View Full Leaderboard
+                    </button>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: Leaderboard -->
+
+        <!-- Recent Activity -->
+        <!-- @COMPONENT: ActivityFeed [recent games, transactions, achievements] -->
+        <section class="mb-12">
+            <h2 class="font-orbitron font-bold text-3xl mb-6">Recent Activity</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Live Games -->
+                <div class="bg-monad-navy/50 border border-monad-cyan/20 rounded-xl p-6">
+                    <h3 class="font-orbitron font-bold text-xl mb-4 text-monad-cyan">
+                        <i class="fas fa-broadcast-tower mr-2"></i>
+                        Live Games
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-monad-dark/50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                                <span class="font-semibold" data-mock="true">CipherMaster solving puzzle #47</span>
+                            </div>
+                            <span class="text-monad-cyan text-sm" data-mock="true">2m ago</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-monad-dark/50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-monad-pink rounded-full animate-pulse"></div>
+                                <span class="font-semibold" data-mock="true">Player reached 4096 in 2048</span>
+                            </div>
+                            <span class="text-monad-cyan text-sm" data-mock="true">5m ago</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-monad-dark/50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-monad-purple rounded-full animate-pulse"></div>
+                                <span class="font-semibold" data-mock="true">New cipher game started</span>
+                            </div>
+                            <span class="text-monad-cyan text-sm" data-mock="true">8m ago</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="bg-monad-navy/50 border border-monad-pink/20 rounded-xl p-6">
+                    <h3 class="font-orbitron font-bold text-xl mb-4 text-monad-pink">
+                        <i class="fas fa-receipt mr-2"></i>
+                        Recent Transactions
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-monad-dark/50 rounded-lg">
+                            <div>
+                                <div class="font-semibold text-green-400" data-mock="true">+247.5 MON</div>
+                                <div class="text-xs text-gray-400" data-mock="true">Cipher win</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono text-xs text-gray-400" data-mock="true">0xbbd7f...fcf5</div>
+                                <div class="text-xs text-gray-400" data-mock="true">15m ago</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-monad-dark/50 rounded-lg">
+                            <div>
+                                <div class="font-semibold text-red-400" data-mock="true">-0.25 MON</div>
+                                <div class="text-xs text-gray-400" data-mock="true">Game entry fee</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono text-xs text-gray-400" data-mock="true">0xc840d...932a</div>
+                                <div class="text-xs text-gray-400" data-mock="true">1h ago</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-monad-dark/50 rounded-lg">
+                            <div>
+                                <div class="font-semibold text-green-400" data-mock="true">+12.8 MON</div>
+                                <div class="text-xs text-gray-400" data-mock="true">2048 score reward</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono text-xs text-gray-400" data-mock="true">0xa618b...872f</div>
+                                <div class="text-xs text-gray-400" data-mock="true">2h ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: ActivityFeed -->
+
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: Footer [links, social media, legal] -->
+    <footer class="bg-monad-navy border-t border-monad-purple/20 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-gamepad text-monad-purple text-2xl"></i>
+                        <span class="font-orbitron font-bold text-xl">MONAD GAMES</span>
+                    </div>
+                    <p class="text-gray-400 mb-4 max-w-md">
+                        The ultimate blockchain gaming platform where players compete across multiple games with a unified identity system.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-monad-purple transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-monad-purple transition-colors">
+                            <i class="fab fa-discord text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-monad-purple transition-colors">
+                            <i class="fab fa-github text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-orbitron font-bold text-lg mb-4">Games</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Cipher Challenge</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">2048 Blockchain</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Neon Racer</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Coming Soon</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-orbitron font-bold text-lg mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Documentation</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">API Reference</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-monad-purple/20 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 Monad Games. Built on Monad Testnet. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <!-- @COMPONENT: WalletModal [Privy integration modal] -->
+    <div id="wallet-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center">
+        <div class="bg-monad-navy border border-monad-purple/40 rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <i class="fas fa-wallet text-4xl text-monad-purple mb-4"></i>
+                <h3 class="font-orbitron font-bold text-2xl mb-2">Connect Your Wallet</h3>
+                <p class="text-gray-400">Connect with Monad Games ID using Privy Global</p>
+            </div>
+            
+            <div class="space-y-3 mb-6">
+                <!-- @FUNCTIONALITY: These buttons should integrate with Privy Global wallet connection -->
+                <button class="w-full flex items-center justify-center space-x-3 bg-monad-purple/20 hover:bg-monad-purple/30 border border-monad-purple/40 text-white py-4 rounded-xl transition-all duration-300"
+                        data-implementation="Connect via Privy Global wallet">
+                    <img src="https://images.unsplash.com/photo-1640161704729-cbe966a08476?ixlib=rb-4.0.3&auto=format&fit=crop&w=32&h=32" 
+                         alt="Monad Games ID" class="w-8 h-8 rounded" />
+                    <span class="font-semibold">Monad Games ID</span>
+                </button>
+                
+                <button class="w-full flex items-center justify-center space-x-3 bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-white py-4 rounded-xl transition-all duration-300">
+                    <img src="https://images.unsplash.com/photo-1616499370260-485b3e5ed653?ixlib=rb-4.0.3&auto=format&fit=crop&w=32&h=32" 
+                         alt="MetaMask" class="w-8 h-8 rounded" />
+                    <span class="font-semibold">MetaMask</span>
+                </button>
+                
+                <button class="w-full flex items-center justify-center space-x-3 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-white py-4 rounded-xl transition-all duration-300">
+                    <img src="https://images.unsplash.com/photo-1642790551116-18e150f248e3?ixlib=rb-4.0.3&auto=format&fit=crop&w=32&h=32" 
+                         alt="Coinbase Wallet" class="w-8 h-8 rounded" />
+                    <span class="font-semibold">Coinbase Wallet</span>
+                </button>
+            </div>
+            
+            <button id="close-modal" class="w-full bg-gray-600/50 hover:bg-gray-600/70 py-3 rounded-xl font-semibold transition-colors">
+                Cancel
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: WalletModal -->
+
+    <script>
+        // TODO: Implement Privy Global wallet integration
+        // TODO: Implement Monad testnet RPC connection
+        // TODO: Implement real-time WebSocket connections for live updates
+        // TODO: Implement on-chain score submission system
+        // TODO: Implement cross-game leaderboard data fetching
+
+        (function() {
+            // Modal handling
+            const connectWalletBtn = document.getElementById('connect-wallet-btn');
+            const walletModal = document.getElementById('wallet-modal');
+            const closeModal = document.getElementById('close-modal');
+            const userProfile = document.getElementById('user-profile');
+            const walletSection = document.getElementById('wallet-section');
+
+            connectWalletBtn?.addEventListener('click', () => {
+                walletModal.classList.remove('hidden');
+            });
+
+            closeModal?.addEventListener('click', () => {
+                walletModal.classList.add('hidden');
+            });
+
+            walletModal?.addEventListener('click', (e) => {
+                if (e.target === walletModal) {
+                    walletModal.classList.add('hidden');
+                }
+            });
+
+            // Simulate wallet connection (replace with actual Privy integration)
+            document.querySelectorAll('[data-implementation*="Privy"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Simulate connection delay
+                    setTimeout(() => {
+                        walletModal.classList.add('hidden');
+                        connectWalletBtn.style.display = 'none';
+                        userProfile.classList.remove('hidden');
+                        userProfile.classList.add('flex');
+                        
+                        // Show success notification
+                        showNotification('Wallet connected successfully!', 'success');
+                    }, 1500);
+                });
+            });
+
+            // Notification system
+            function showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `fixed top-4 right-4 z-50 px-6 py-4 rounded-lg font-semibold transition-all duration-300 transform translate-x-full`;
+                
+                if (type === 'success') {
+                    notification.className += ' bg-green-500 text-white';
+                } else if (type === 'error') {
+                    notification.className += ' bg-red-500 text-white';
+                } else {
+                    notification.className += ' bg-monad-purple text-white';
+                }
+                
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                // Slide in
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full');
+                }, 100);
+                
+                // Slide out and remove
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+
+            // Game interaction handlers
+            document.querySelectorAll('[data-event*="joinGame"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const gameId = e.target.closest('[data-game-id]')?.getAttribute('data-game-id');
+                    if (gameId) {
+                        showNotification(`Joining ${gameId} game...`, 'info');
+                        // TODO: Implement actual game joining logic
+                    }
+                });
+            });
+
+            // Real-time updates simulation (replace with actual WebSocket)
+            function simulateRealTimeUpdates() {
+                // TODO: Replace with actual WebSocket connection to Monad testnet
+                setInterval(() => {
+                    // Simulate live activity updates
+                    const activities = document.querySelectorAll('[data-mock="true"]');
+                    if (activities.length > 0) {
+                        // Update timestamps, scores, etc.
+                        console.log('Simulating real-time updates...');
+                    }
+                }, 30000);
+            }
+
+            simulateRealTimeUpdates();
+        })();
+    </script>
+</body>
+</html>
